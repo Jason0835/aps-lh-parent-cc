@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.LhMouldChangePlanMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.LhMouldChangePlan">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="SCHEDULE_BATCH_NO" property="scheduleBatchNo" />
+        <result column="PLAN_DATE" property="planDate" />
+        <result column="ORDER_NO" property="orderNo" />
+        <result column="LH_MACHINE_CODE" property="lhMachineCode" />
+        <result column="PLAN_SEQUENCE" property="planSequence" />
+        <result column="LEFT_RIGHT_MOULD" property="leftRightMould" />
+        <result column="BEFORE_MATERIAL_CODE" property="beforeMaterialCode" />
+        <result column="BEFORE_MATERIAL_DESC" property="beforeMaterialDesc" />
+        <result column="MOULD_CHANGE_TYPE" property="mouldChangeType" />
+        <result column="AFTER_MATERIAL_CODE" property="afterMaterialCode" />
+        <result column="AFTER_MATERIAL_DESC" property="afterMaterialDesc" />
+        <result column="MOULD_NO" property="mouldNo" />
+        <result column="RELEASE_STATUS" property="releaseStatus" />
+        <result column="COMPLETE_STATUS" property="completeStatus" />
+        <result column="SHIFT_CLASS" property="shiftClass" />
+        <result column="PLAN_START_TIME" property="planStartTime" />
+        <result column="PLAN_END_TIME" property="planEndTime" />
+        <result column="REMARK" property="remark" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, SCHEDULE_BATCH_NO, PLAN_DATE, ORDER_NO, LH_MACHINE_CODE,
+        PLAN_SEQUENCE, LEFT_RIGHT_MOULD, BEFORE_MATERIAL_CODE, BEFORE_MATERIAL_DESC,
+        MOULD_CHANGE_TYPE, AFTER_MATERIAL_CODE, AFTER_MATERIAL_DESC, MOULD_NO,
+        RELEASE_STATUS, COMPLETE_STATUS, SHIFT_CLASS, PLAN_START_TIME, PLAN_END_TIME,
+        REMARK, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <!-- 根据硫化排程批次号查询模具交替计划列表 -->
+    <select id="selectByScheduleBatchNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MOULD_CHANGE_PLAN
+        WHERE SCHEDULE_BATCH_NO = #{scheduleBatchNo}
+        AND IS_DELETE = 0
+        ORDER BY PLAN_DATE, SHIFT_CLASS, PLAN_SEQUENCE
+    </select>
+
+    <!-- 根据硫化机台查询模具交替计划 -->
+    <select id="selectByMachineCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MOULD_CHANGE_PLAN
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND PLAN_DATE = #{scheduleDate}
+        AND IS_DELETE = 0
+        ORDER BY PLAN_SEQUENCE
+    </select>
+
+    <!-- 根据硫化机台和日期范围查询模具交替计划 -->
+    <select id="selectByMachineCodeAndDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MOULD_CHANGE_PLAN
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND PLAN_DATE BETWEEN #{startDate} AND #{endDate}
+        AND IS_DELETE = 0
+        ORDER BY PLAN_DATE, SHIFT_CLASS, PLAN_SEQUENCE
+    </select>
+
+    <!-- 根据工单号查询模具交替计划 -->
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MOULD_CHANGE_PLAN
+        WHERE ORDER_NO = #{orderNo}
+        AND IS_DELETE = 0
+    </select>
+
+    <!-- 批量插入模具交替计划 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO T_LH_MOULD_CHANGE_PLAN (
+            FACTORY_CODE, SCHEDULE_BATCH_NO, PLAN_DATE, ORDER_NO, LH_MACHINE_CODE,
+            PLAN_SEQUENCE, LEFT_RIGHT_MOULD, BEFORE_MATERIAL_CODE, BEFORE_MATERIAL_DESC,
+            MOULD_CHANGE_TYPE, AFTER_MATERIAL_CODE, AFTER_MATERIAL_DESC, MOULD_NO,
+            RELEASE_STATUS, COMPLETE_STATUS, SHIFT_CLASS, PLAN_START_TIME, PLAN_END_TIME,
+            CREATE_TIME
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.factoryCode}, #{item.scheduleBatchNo}, #{item.planDate}, #{item.orderNo}, #{item.lhMachineCode},
+                #{item.planSequence}, #{item.leftRightMould}, #{item.beforeMaterialCode}, #{item.beforeMaterialDesc},
+                #{item.mouldChangeType}, #{item.afterMaterialCode}, #{item.afterMaterialDesc}, #{item.mouldNo},
+                #{item.releaseStatus}, #{item.completeStatus}, #{item.shiftClass}, #{item.planStartTime}, #{item.planEndTime},
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 更新发布状态 -->
+    <update id="updateReleaseStatus">
+        UPDATE T_LH_MOULD_CHANGE_PLAN
+        SET RELEASE_STATUS = #{releaseStatus},
+            UPDATE_TIME = NOW()
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 更新完成状态 -->
+    <update id="updateCompleteStatus">
+        UPDATE T_LH_MOULD_CHANGE_PLAN
+        SET COMPLETE_STATUS = #{completeStatus},
+            UPDATE_TIME = NOW()
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 删除排程结果 -->
+    <update id="deleteByScheduleBatchNo">
+        UPDATE T_LH_MOULD_CHANGE_PLAN
+        SET IS_DELETE = 1,
+            UPDATE_TIME = NOW()
+        WHERE SCHEDULE_BATCH_NO = #{scheduleBatchNo}
+    </update>
+
+    <!-- 统计某天的换模次数 -->
+    <select id="countByPlanDateAndShift" resultType="int">
+        SELECT COUNT(*)
+        FROM T_LH_MOULD_CHANGE_PLAN
+        WHERE PLAN_DATE = #{planDate}
+        AND SHIFT_CLASS = #{shiftClass}
+        AND IS_DELETE = 0
+    </select>
+
+</mapper>

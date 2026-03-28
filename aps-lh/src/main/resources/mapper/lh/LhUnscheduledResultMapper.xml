@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.LhUnscheduledResultMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.LhUnscheduledResult">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="BATCH_NO" property="batchNo" />
+        <result column="SCHEDULE_DATE" property="scheduleDate" />
+        <result column="MATERIAL_CODE" property="materialCode" />
+        <result column="MATERIAL_DESC" property="materialDesc" />
+        <result column="SPEC_CODE" property="specCode" />
+        <result column="STRUCTURE_NAME" property="structureName" />
+        <result column="UNSCHEDULED_QTY" property="unscheduledQty" />
+        <result column="UNSCHEDULED_REASON" property="unscheduledReason" />
+        <result column="SUPPLY_PRIORITY" property="supplyPriority" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+        <result column="REMARK" property="remark" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, BATCH_NO, SCHEDULE_DATE, MATERIAL_CODE, MATERIAL_DESC,
+        SPEC_CODE, STRUCTURE_NAME, UNSCHEDULED_QTY, UNSCHEDULED_REASON, SUPPLY_PRIORITY,
+        CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE, REMARK
+    </sql>
+
+    <!-- 根据批次号查询未排结果列表 -->
+    <select id="selectByBatchNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_UNSCHEDULED_RESULT
+        WHERE BATCH_NO = #{batchNo}
+        AND IS_DELETE = 0
+        ORDER BY SUPPLY_PRIORITY, MATERIAL_CODE
+    </select>
+
+    <!-- 根据排程日期查询未排结果列表 -->
+    <select id="selectByScheduleDate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_UNSCHEDULED_RESULT
+        WHERE SCHEDULE_DATE = #{scheduleDate}
+        AND FACTORY_CODE = #{factoryCode}
+        AND IS_DELETE = 0
+        ORDER BY MATERIAL_CODE
+    </select>
+
+    <!-- 批量插入未排结果 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO T_LH_UNSCHEDULED_RESULT (
+            FACTORY_CODE, BATCH_NO, SCHEDULE_DATE, MATERIAL_CODE, MATERIAL_DESC,
+            SPEC_CODE, STRUCTURE_NAME, UNSCHEDULED_QTY, UNSCHEDULED_REASON, SUPPLY_PRIORITY,
+            CREATE_TIME
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.factoryCode}, #{item.batchNo}, #{item.scheduleDate}, #{item.materialCode}, #{item.materialDesc},
+                #{item.specCode}, #{item.structureName}, #{item.unscheduledQty}, #{item.unscheduledReason}, #{item.supplyPriority},
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 删除未排结果 -->
+    <update id="deleteByBatchNo">
+        UPDATE T_LH_UNSCHEDULED_RESULT
+        SET IS_DELETE = 1,
+            UPDATE_TIME = NOW()
+        WHERE BATCH_NO = #{batchNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.MdmSkuMouldRelMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.MdmSkuMouldRel">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="MATERIAL_CODE" property="materialCode" />
+        <result column="MATERIAL_DESC" property="materialDesc" />
+        <result column="SPEC_CODE" property="specCode" />
+        <result column="PATTERN" property="pattern" />
+        <result column="MOULD_NO" property="mouldNo" />
+        <result column="MOULD_TYPE" property="mouldType" />
+        <result column="LEFT_RIGHT_MOULD" property="leftRightMould" />
+        <result column="STATUS" property="status" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, MATERIAL_CODE, MATERIAL_DESC, SPEC_CODE, PATTERN,
+        MOULD_NO, MOULD_TYPE, LEFT_RIGHT_MOULD, STATUS, CREATE_BY, CREATE_TIME,
+        UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <!-- 根据物料编码查询模具关系列表 -->
+    <select id="selectByMaterialCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_SKU_MOULD_REL
+        WHERE MATERIAL_CODE = #{materialCode}
+        AND IS_DELETE = 0
+        AND STATUS = '1'
+    </select>
+
+    <!-- 根据模具号查询使用该模具的SKU列表 -->
+    <select id="selectByMouldNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_SKU_MOULD_REL
+        WHERE MOULD_NO = #{mouldNo}
+        AND IS_DELETE = 0
+        AND STATUS = '1'
+    </select>
+
+    <!-- 批量查询模具关系 -->
+    <select id="selectByMaterialCodeList" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_SKU_MOULD_REL
+        WHERE MATERIAL_CODE IN
+        <foreach collection="materialCodes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        AND IS_DELETE = 0
+        AND STATUS = '1'
+    </select>
+
+    <!-- 根据规格和花纹查询可用模具 -->
+    <select id="selectAvailableMoulds" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_SKU_MOULD_REL
+        WHERE SPEC_CODE = #{specCode}
+        <if test="pattern != null">
+            AND PATTERN = #{pattern}
+        </if>
+        AND IS_DELETE = 0
+        AND STATUS = '1'
+    </select>
+
+</mapper>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.MpMonthPlanProdFinalMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.MpMonthPlanProdFinal">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="PLAN_MONTH" property="planMonth" />
+        <result column="MATERIAL_CODE" property="materialCode" />
+        <result column="MATERIAL_DESC" property="materialDesc" />
+        <result column="SPEC_CODE" property="specCode" />
+        <result column="EMBRYO_CODE" property="embryoCode" />
+        <result column="STRUCTURE_NAME" property="structureName" />
+        <result column="PLAN_QTY" property="planQty" />
+        <result column="COMPLETED_QTY" property="completedQty" />
+        <result column="SUPPLY_PRIORITY" property="supplyPriority" />
+        <result column="DELIVERY_LOCK_DATE" property="deliveryLockDate" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, PLAN_MONTH, MATERIAL_CODE, MATERIAL_DESC, SPEC_CODE,
+        EMBRYO_CODE, STRUCTURE_NAME, PLAN_QTY, COMPLETED_QTY, SUPPLY_PRIORITY,
+        DELIVERY_LOCK_DATE, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <!-- 查询某月生产计划 -->
+    <select id="selectByFactoryAndMonth" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MP_MONTH_PLAN_PROD_FINAL
+        WHERE FACTORY_CODE = #{factoryCode}
+        AND PLAN_MONTH = #{planMonth}
+        AND IS_DELETE = 0
+        ORDER BY SUPPLY_PRIORITY, MATERIAL_CODE
+    </select>
+
+    <!-- 根据排程日期查询待排产的计划项 -->
+    <select id="selectPendingItems" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MP_MONTH_PLAN_PROD_FINAL
+        WHERE FACTORY_CODE = #{factoryCode}
+        AND IS_DELETE = 0
+        AND PLAN_QTY > IFNULL(COMPLETED_QTY, 0)
+        ORDER BY SUPPLY_PRIORITY, MATERIAL_CODE
+    </select>
+
+    <!-- 更新已完成数量 -->
+    <update id="updateCompletedQty">
+        UPDATE T_MP_MONTH_PLAN_PROD_FINAL
+        SET COMPLETED_QTY = #{completedQty},
+            UPDATE_TIME = NOW()
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 根据物料编码查询计划项 -->
+    <select id="selectByMaterialCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MP_MONTH_PLAN_PROD_FINAL
+        WHERE MATERIAL_CODE = #{materialCode}
+        AND IS_DELETE = 0
+    </select>
+
+</mapper>

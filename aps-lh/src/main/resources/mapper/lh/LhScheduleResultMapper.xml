@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.LhScheduleResultMapper">
+
+    <!-- 结果集映射 -->
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.LhScheduleResult">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="BATCH_NO" property="batchNo" />
+        <result column="ORDER_NO" property="orderNo" />
+        <result column="LH_MACHINE_CODE" property="lhMachineCode" />
+        <result column="LH_MACHINE_NAME" property="lhMachineName" />
+        <result column="LEFT_RIGHT_MOULD" property="leftRightMould" />
+        <result column="MATERIAL_CODE" property="materialCode" />
+        <result column="SPEC_CODE" property="specCode" />
+        <result column="EMBRYO_CODE" property="embryoCode" />
+        <result column="STRUCTURE_NAME" property="structureName" />
+        <result column="MATERIAL_DESC" property="materialDesc" />
+        <result column="MAIN_MATERIAL_DESC" property="mainMaterialDesc" />
+        <result column="EMBRYO_STOCK" property="embryoStock" />
+        <result column="SPEC_DESC" property="specDesc" />
+        <result column="LH_TIME" property="lhTime" />
+        <result column="DAILY_PLAN_QTY" property="dailyPlanQty" />
+        <result column="SCHEDULE_DATE" property="scheduleDate" />
+        <result column="SPEC_END_TIME" property="specEndTime" />
+        <result column="PRODUCTION_STATUS" property="productionStatus" />
+        <result column="CLASS1_PLAN_QTY" property="class1PlanQty" />
+        <result column="CLASS1_START_TIME" property="class1StartTime" />
+        <result column="CLASS1_END_TIME" property="class1EndTime" />
+        <result column="CLASS1_ANALYSIS" property="class1Analysis" />
+        <result column="CLASS1_FINISH_QTY" property="class1FinishQty" />
+        <result column="CLASS2_PLAN_QTY" property="class2PlanQty" />
+        <result column="CLASS2_START_TIME" property="class2StartTime" />
+        <result column="CLASS2_END_TIME" property="class2EndTime" />
+        <result column="CLASS2_ANALYSIS" property="class2Analysis" />
+        <result column="CLASS2_FINISH_QTY" property="class2FinishQty" />
+        <result column="CLASS3_PLAN_QTY" property="class3PlanQty" />
+        <result column="CLASS3_START_TIME" property="class3StartTime" />
+        <result column="CLASS3_END_TIME" property="class3EndTime" />
+        <result column="CLASS3_ANALYSIS" property="class3Analysis" />
+        <result column="CLASS3_FINISH_QTY" property="class3FinishQty" />
+        <result column="RELEASE_STATUS" property="releaseStatus" />
+        <result column="RELEASE_FAIL_REASON" property="releaseFailReason" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+        <result column="REMARK" property="remark" />
+    </resultMap>
+
+    <!-- 基础列名 -->
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, BATCH_NO, ORDER_NO, LH_MACHINE_CODE, LH_MACHINE_NAME,
+        LEFT_RIGHT_MOULD, MATERIAL_CODE, SPEC_CODE, EMBRYO_CODE, STRUCTURE_NAME,
+        MATERIAL_DESC, MAIN_MATERIAL_DESC, EMBRYO_STOCK, SPEC_DESC, LH_TIME,
+        DAILY_PLAN_QTY, SCHEDULE_DATE, SPEC_END_TIME, PRODUCTION_STATUS,
+        CLASS1_PLAN_QTY, CLASS1_START_TIME, CLASS1_END_TIME, CLASS1_ANALYSIS, CLASS1_FINISH_QTY,
+        CLASS2_PLAN_QTY, CLASS2_START_TIME, CLASS2_END_TIME, CLASS2_ANALYSIS, CLASS2_FINISH_QTY,
+        CLASS3_PLAN_QTY, CLASS3_START_TIME, CLASS3_END_TIME, CLASS3_ANALYSIS, CLASS3_FINISH_QTY,
+        RELEASE_STATUS, RELEASE_FAIL_REASON, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME,
+        IS_DELETE, REMARK
+    </sql>
+
+    <!-- 根据批次号查询排程结果列表 -->
+    <select id="selectByBatchNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_RESULT
+        WHERE BATCH_NO = #{batchNo}
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE, SCHEDULE_DATE
+    </select>
+
+    <!-- 根据排程日期查询排程结果列表 -->
+    <select id="selectByScheduleDate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_RESULT
+        WHERE SCHEDULE_DATE = #{scheduleDate}
+        AND FACTORY_CODE = #{factoryCode}
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE
+    </select>
+
+    <!-- 根据硫化机台查询排程结果 -->
+    <select id="selectByMachineCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_RESULT
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND SCHEDULE_DATE = #{scheduleDate}
+        AND IS_DELETE = 0
+        ORDER BY MATERIAL_CODE
+    </select>
+
+    <!-- 批量插入排程结果 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO T_LH_SCHEDULE_RESULT (
+            FACTORY_CODE, BATCH_NO, ORDER_NO, LH_MACHINE_CODE, LH_MACHINE_NAME,
+            LEFT_RIGHT_MOULD, MATERIAL_CODE, SPEC_CODE, EMBRYO_CODE, STRUCTURE_NAME,
+            MATERIAL_DESC, MAIN_MATERIAL_DESC, EMBRYO_STOCK, SPEC_DESC, LH_TIME,
+            DAILY_PLAN_QTY, SCHEDULE_DATE, SPEC_END_TIME, PRODUCTION_STATUS,
+            CLASS1_PLAN_QTY, CLASS1_START_TIME, CLASS1_END_TIME, CLASS1_ANALYSIS, CLASS1_FINISH_QTY,
+            CLASS2_PLAN_QTY, CLASS2_START_TIME, CLASS2_END_TIME, CLASS2_ANALYSIS, CLASS2_FINISH_QTY,
+            CLASS3_PLAN_QTY, CLASS3_START_TIME, CLASS3_END_TIME, CLASS3_ANALYSIS, CLASS3_FINISH_QTY,
+            RELEASE_STATUS, CREATE_TIME
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.factoryCode}, #{item.batchNo}, #{item.orderNo}, #{item.lhMachineCode}, #{item.lhMachineName},
+                #{item.leftRightMould}, #{item.materialCode}, #{item.specCode}, #{item.embryoCode}, #{item.structureName},
+                #{item.materialDesc}, #{item.mainMaterialDesc}, #{item.embryoStock}, #{item.specDesc}, #{item.lhTime},
+                #{item.dailyPlanQty}, #{item.scheduleDate}, #{item.specEndTime}, #{item.productionStatus},
+                #{item.class1PlanQty}, #{item.class1StartTime}, #{item.class1EndTime}, #{item.class1Analysis}, #{item.class1FinishQty},
+                #{item.class2PlanQty}, #{item.class2StartTime}, #{item.class2EndTime}, #{item.class2Analysis}, #{item.class2FinishQty},
+                #{item.class3PlanQty}, #{item.class3StartTime}, #{item.class3EndTime}, #{item.class3Analysis}, #{item.class3FinishQty},
+                #{item.releaseStatus}, NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 更新发布状态 -->
+    <update id="updateReleaseStatus">
+        UPDATE T_LH_SCHEDULE_RESULT
+        SET RELEASE_STATUS = #{releaseStatus},
+            UPDATE_TIME = NOW()
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 更新班次完成量 -->
+    <update id="updateFinishQty">
+        UPDATE T_LH_SCHEDULE_RESULT
+        <set>
+            <if test="finishQty != null">
+                <choose>
+                    <when test="shiftClass == 1">
+                        CLASS1_FINISH_QTY = #{finishQty},
+                    </when>
+                    <when test="shiftClass == 2">
+                        CLASS2_FINISH_QTY = #{finishQty},
+                    </when>
+                    <when test="shiftClass == 3">
+                        CLASS3_FINISH_QTY = #{finishQty},
+                    </when>
+                </choose>
+            </if>
+            <if test="analysis != null">
+                <choose>
+                    <when test="shiftClass == 1">
+                        CLASS1_ANALYSIS = #{analysis},
+                    </when>
+                    <when test="shiftClass == 2">
+                        CLASS2_ANALYSIS = #{analysis},
+                    </when>
+                    <when test="shiftClass == 3">
+                        CLASS3_ANALYSIS = #{analysis},
+                    </when>
+                </choose>
+            </if>
+            UPDATE_TIME = NOW()
+        </set>
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 更新计划数量 -->
+    <update id="updatePlanQty">
+        UPDATE T_LH_SCHEDULE_RESULT
+        <set>
+            <if test="planQty != null">
+                <choose>
+                    <when test="shiftClass == 1">
+                        CLASS1_PLAN_QTY = #{planQty},
+                    </when>
+                    <when test="shiftClass == 2">
+                        CLASS2_PLAN_QTY = #{planQty},
+                    </when>
+                    <when test="shiftClass == 3">
+                        CLASS3_PLAN_QTY = #{planQty},
+                    </when>
+                </choose>
+            </if>
+            UPDATE_TIME = NOW()
+        </set>
+        WHERE ID = #{id}
+    </update>
+
+    <!-- 删除排程结果 -->
+    <update id="deleteByBatchNo">
+        UPDATE T_LH_SCHEDULE_RESULT
+        SET IS_DELETE = 1,
+            UPDATE_TIME = NOW()
+        WHERE BATCH_NO = #{batchNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.LhScheduleProcessLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.LhScheduleProcessLog">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="BATCH_NO" property="batchNo" />
+        <result column="SCHEDULE_DATE" property="scheduleDate" />
+        <result column="OPERATE_TYPE" property="operateType" />
+        <result column="OPERATE_DESC" property="operateDesc" />
+        <result column="MATERIAL_CODE" property="materialCode" />
+        <result column="LH_MACHINE_CODE" property="lhMachineCode" />
+        <result column="BEFORE_VALUE" property="beforeValue" />
+        <result column="AFTER_VALUE" property="afterValue" />
+        <result column="OPERATOR" property="operator" />
+        <result column="OPERATE_TIME" property="operateTime" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, BATCH_NO, SCHEDULE_DATE, OPERATE_TYPE, OPERATE_DESC,
+        MATERIAL_CODE, LH_MACHINE_CODE, BEFORE_VALUE, AFTER_VALUE, OPERATOR,
+        OPERATE_TIME, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <!-- 根据批次号查询排程日志列表 -->
+    <select id="selectByBatchNo" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_PROCESS_LOG
+        WHERE BATCH_NO = #{batchNo}
+        AND IS_DELETE = 0
+        ORDER BY OPERATE_TIME DESC
+    </select>
+
+    <!-- 根据排程日期查询排程日志列表 -->
+    <select id="selectByScheduleDate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_PROCESS_LOG
+        WHERE SCHEDULE_DATE = #{scheduleDate}
+        AND FACTORY_CODE = #{factoryCode}
+        AND IS_DELETE = 0
+        ORDER BY OPERATE_TIME DESC
+    </select>
+
+    <!-- 根据操作类型查询排程日志列表 -->
+    <select id="selectByOperateType" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_SCHEDULE_PROCESS_LOG
+        WHERE BATCH_NO = #{batchNo}
+        AND OPERATE_TYPE = #{operateType}
+        AND IS_DELETE = 0
+        ORDER BY OPERATE_TIME DESC
+    </select>
+
+    <!-- 批量插入排程日志 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO T_LH_SCHEDULE_PROCESS_LOG (
+            FACTORY_CODE, BATCH_NO, SCHEDULE_DATE, OPERATE_TYPE, OPERATE_DESC,
+            MATERIAL_CODE, LH_MACHINE_CODE, BEFORE_VALUE, AFTER_VALUE, OPERATOR,
+            OPERATE_TIME, CREATE_TIME
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.factoryCode}, #{item.batchNo}, #{item.scheduleDate}, #{item.operateType}, #{item.operateDesc},
+                #{item.materialCode}, #{item.lhMachineCode}, #{item.beforeValue}, #{item.afterValue}, #{item.operator},
+                #{item.operateTime}, NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 插入单条排程日志 -->
+    <insert id="insertOne" parameterType="com.zlt.aps.lh.entity.LhScheduleProcessLog">
+        INSERT INTO T_LH_SCHEDULE_PROCESS_LOG (
+            FACTORY_CODE, BATCH_NO, SCHEDULE_DATE, OPERATE_TYPE, OPERATE_DESC,
+            MATERIAL_CODE, LH_MACHINE_CODE, BEFORE_VALUE, AFTER_VALUE, OPERATOR,
+            OPERATE_TIME, CREATE_TIME
+        ) VALUES (
+            #{log.factoryCode}, #{log.batchNo}, #{log.scheduleDate}, #{log.operateType}, #{log.operateDesc},
+            #{log.materialCode}, #{log.lhMachineCode}, #{log.beforeValue}, #{log.afterValue}, #{log.operator},
+            #{log.operateTime}, NOW()
+        )
+    </insert>
+
+    <!-- 删除排程日志 -->
+    <update id="deleteByBatchNo">
+        UPDATE T_LH_SCHEDULE_PROCESS_LOG
+        SET IS_DELETE = 1,
+            UPDATE_TIME = NOW()
+        WHERE BATCH_NO = #{batchNo}
+    </update>
+
+</mapper>

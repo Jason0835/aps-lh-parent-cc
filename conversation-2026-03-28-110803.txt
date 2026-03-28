@@ -1,0 +1,355 @@
+ ▐▛███▜▌   Claude Code v2.1.86
+▝▜█████▛▘  Pro/zai-org/GLM-4.7 · API Usage Billing
+  ▘▘ ▝▝    ~/IdeaProjects/test/aps-lh-parent-cc
+
+❯    - 说明各个设计模式的在项目中具体应用场景和实现方式                         
+   - 描述类之间的关系和交互方式                                                 
+   - 说明各组件间的依赖关系和调用流程                                           
+
+⏺ 我来分析这个APS项目中的设计模式应用和架构设计。首先探索核心模块的结构。
+
+  Searched for 3 patterns (ctrl+o to expand)
+
+⏺ 发现项目明确使用了多种设计模式。让我读取核心的设计模式实现文件来分析：
+  ⎿  Loaded ../../../.claude/rules/coding-style.md
+  ⎿  Loaded ../../../.claude/rules/testing.md
+  ⎿  Loaded ../../../.claude/rules/patterns.md
+  ⎿  Loaded ../../../.claude/rules/hooks.md
+  ⎿  Loaded ../../../.claude/rules/security.md
+
+  Searched for 1 pattern, read 4 files (ctrl+o to expand)
+
+⏺ 让我读取更多关键文件来全面了解设计模式应用：
+
+  Searched for 13 patterns, read 17 files (ctrl+o to expand)
+
+⏺ 基于对代码的分析，我来为您提供这个APS项目中设计模式的完整分析文档：
+
+  ---
+  APS硫化排程系统 - 设计模式与架构分析
+
+  一、设计模式应用
+
+  1. 模板方法模式 (Template Method)
+
+  应用场景：定义硫化排程的标准执行流程，将算法骨架固定，具体步骤由子类实现。
+
+  实现方式：
+  AbstractSchedulingTemplate (抽象模板)
+      │
+      └── LhSchedulingTemplate (具体实现)
+
+  核心方法流程：
+  AbstractSchedulingTemplate.java
+  ├── initializeData()           // S4.2 基础数据初始化
+  ├── adjustAndGroupSku()        // S4.3 排程调整与SKU归集
+  ├── scheduleContinueItems()    // S4.4 续作规格排产
+  ├── scheduleNewItems()         // S4.5 新增规格排产
+  └── validateAndSave()          // S4.6 结果校验与发布保存
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/engine/template/
+
+  ---
+  2. 策略模式 (Strategy)
+
+  应用场景：针对不同的排产场景（续作排产vs新增排产、不同的产能计算、机台匹配等）
+  使用不同的策略算法。
+
+  策略类型与实现：
+
+  ┌────────────────────────────┬──────────────────────────┬───────────────┐
+  │          策略接口          │          实现类          │   应用场景    │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ SchedulingStrategy         │ ContinueScheduleStrategy │ 续作规格排产  │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ SchedulingStrategy         │ NewScheduleStrategy      │ 新增规格排产  │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ CapacityCalcStrategy       │ (待实现)                 │ 产能计算策略  │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ MachineMatchStrategy       │ (待实现)                 │ 机台匹配策略  │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ SkuPriorityStrategy        │ (待实现)                 │ SKU优先级策略 │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ MouldChangeBalanceStrategy │ (待实现)                 │ 换模均衡策略  │
+  ├────────────────────────────┼──────────────────────────┼───────────────┤
+  │ FirstCheckBalanceStrategy  │ (待实现)                 │ 首检均衡策略  │
+  └────────────────────────────┴──────────────────────────┴───────────────┘
+
+  策略工厂：
+  StrategyFactory.java
+  ├── getContinueSchedulingStrategy()  // 获取续作排产策略
+  └── getNewSchedulingStrategy()       // 获取新增排产策略
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/strategy/
+
+  ---
+  3. 责任链模式 (Chain of Responsibility)
+
+  应用场景：数据校验流程，多个校验器按顺序执行形成校验链，任一校验失败可中断流程
+  。
+
+  链结构：
+  ValidationChain (链接口)
+      ├── DataValidator (校验器基类)
+      │   ├── MonthPlanValidator  // 月计划校验
+      │   ├── MachineValidator    // 机台状态校验
+      │   └── MouldValidator      // 模具可用性校验
+
+  关键方法：
+  ValidationChain.java
+  ├── boolean validate(ScheduleContext context)  // 执行校验
+  └── ValidationChain addValidator(DataValidator validator)  // 添加校验器
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/chain/validation/
+
+  ---
+  4. 观察者模式 (Observer)
+
+  应用场景：排程完成后通知相关系统或记录日志，实现松耦合的事件响应。
+
+  参与者：
+  ScheduleSubject (被观察者/主题)
+      ├── registerObserver()     // 注册观察者
+      ├── removeObserver()       // 移除观察者
+      └── notifyObservers()      // 通知观察者
+
+  ScheduleObserver (观察者接口)
+      ├── onScheduleComplete()   // 排程完成回调
+      └── onScheduleFailed()     // 排程失败回调
+
+  实现类：
+  MesNotificationObserver  // 排程结果下发MES通知
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/observer/
+
+  ---
+  5. 装饰器模式 (Decorator)
+
+  应用场景：为排程流程添加日志记录功能，不影响原流程逻辑。
+
+  结构：
+  ScheduleLoggingDecorator.java
+  ├── logPhaseStart()       // 记录阶段开始
+  ├── logPhaseEnd()         // 记录阶段结束
+  ├── logDecision()         // 记录决策过程
+  ├── logDataInitialization()  // 记录数据初始化
+  └── logPerformance()      // 记录性能指标
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/decorator/
+
+  ---
+  6. 工厂模式 (Factory)
+
+  应用场景：创建不同类型的策略对象，解耦策略创建与使用。
+
+  实现：
+  StrategyFactory.java
+  ├── getContinueSchedulingStrategy()
+  ├── getNewSchedulingStrategy()
+  ├── getCapacityCalcStrategy()
+  └── ...
+
+  代码位置：aps-lh/src/main/java/com/zlt/aps/lh/factory/
+
+  ---
+  二、类关系图
+
+  ┌─────────────────────────────────────────────────────────────────────────────
+  ┐
+  │                           Controller层
+  │
+  ├─────────────────────────────────────────────────────────────────────────────
+  ┤
+  │  LhScheduleController                                                    │
+  │       │                                                                  │
+  │       └──► ILhScheduleService (接口)                                     │
+  └─────────────────────────────────────────────────────────────────────────────
+  ┘
+                                          │
+                                          ▼
+  ┌─────────────────────────────────────────────────────────────────────────────
+  ┐
+  │                           Service层                                     │
+  ├─────────────────────────────────────────────────────────────────────────────
+  ┤
+  │  LhScheduleServiceImpl                                                   │
+  │       │                                                                  │
+  │       ├──► LhScheduleDataService (数据加载服务)                          │
+  │       │                                                                  │
+  │       └──► LhSchedulingTemplate (模板方法实现)                            │
+  └─────────────────────────────────────────────────────────────────────────────
+  ┘
+                                          │
+                  ┌───────────────────────┼───────────────────────┐
+                  ▼                       ▼                       ▼
+  ┌───────────────────────┐   ┌───────────────────────┐
+  ┌───────────────────────┐
+  │   Template层         │   │   Strategy层          │   │   Chain层
+   │
+  ├───────────────────────┤   ├───────────────────────┤
+  ├───────────────────────┤
+  │ AbstractScheduling   │   │ SchedulingStrategy    │   │ ValidationChain
+   │
+  │ Template             │   │   ├──ContinueSchedule │   │   ├──DataValidator
+   │
+  │   │                  │   │   └──NewSchedule      │   │   ├──MonthPlan
+   │
+  │   └──LhScheduling    │   │ CapacityCalcStrategy  │   │   ├──Machine
+   │
+  │     Template         │   │ MachineMatchStrategy  │   │   └──Mould
+   │
+  │                      │   │ SkuPriorityStrategy   │   │
+   │
+  └───────────────────────┘   └───────────────────────┘
+  └───────────────────────┘
+                  │                       │                       │
+                  ▼                       ▼                       ▼
+  ┌───────────────────────┐   ┌───────────────────────┐
+  ┌───────────────────────┐
+  │   Decorator层        │   │   Factory层           │   │   Observer层
+   │
+  ├───────────────────────┤   ├───────────────────────┤
+  ├───────────────────────┤
+  │ ScheduleLogging      │   │ StrategyFactory       │   │ ScheduleSubject
+   │
+  │ Decorator            │   │                       │   │ ScheduleObserver
+   │
+  │                      │   │                       │   │   └──MesNotification
+   │
+  └───────────────────────┘   └───────────────────────┘
+  └───────────────────────┘
+                                          │
+                                          ▼
+  ┌─────────────────────────────────────────────────────────────────────────────
+  ┐
+  │                           Mapper层 (数据访问)                              │
+  ├─────────────────────────────────────────────────────────────────────────────
+  ┤
+  │  LhScheduleResultMapper  LhUnscheduledResultMapper  LhMouldChangePlanMapper
+  │
+  │  LhMachineInfoMapper     MdmSkuLhCapacityMapper     MdmWorkCalendarMapper
+  │
+  │  LhCleaningPlanMapper    MdmLhMachineOnlineInfoMapper                      │
+  └─────────────────────────────────────────────────────────────────────────────
+  ┘
+
+  ---
+  三、组件依赖关系与调用流程
+
+  调用流程图
+
+  [HTTP请求]
+      │
+      ▼
+  Controller: LhScheduleController.generateSchedule()
+      │
+      ▼
+  Service: ILhScheduleService.executeSchedule()
+      │
+      ├─────────────────────────────────────────────────────────────────┐
+      │                                                                 │
+      ▼                                                                 ▼
+  ┌─────────────────────┐                               ┌─────────────────────┐
+  │  ValidationChain    │                               │  StrategyFactory    │
+  │  .validate()        │                               │  (策略创建)         │
+  └─────────────────────┘                               └─────────────────────┘
+      │                                                     │
+      │ 校验失败: 返回错误                                   │
+      │ 校验通过: 继续                                         │
+      ▼                                                     ▼
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │                   AbstractSchedulingTemplate (模板方法)                 │
+  │                                                                         │
+  │  1. initializeData()          ──►  ScheduleContext                    │
+  │      - 加载月计划数据                                                  │
+  │      - 加载机台信息                                                    │
+  │      - 加载模具数据                                                    │
+  │      - 加载产能数据                                                    │
+  │      - 加载日历配置                                                    │
+  │      - 加载清洗计划                                                    │
+  │                                                                         │
+  │  2. adjustAndGroupSku()                                                │
+  │      - 前日完成量调整                                                  │
+  │      - 按结构归集SKU                                                  │
+  │      - 标记SKU属性(续作/新增, 收尾/常规)                                │
+  │                                                                         │
+  │  3. scheduleContinueItems()  ──►  ContinueScheduleStrategy            │
+  │      - 优先排产续作SKU (减少换模)                                      │
+  │                                                                         │
+  │  4. scheduleNewItems()       ──►  NewScheduleStrategy                 │
+  │      - 排产新增SKU (需要换模)                                          │
+  │                                                                         │
+  │  5. validateAndSave()                                                  │
+  │      - 生成模具交替计划                                                │
+  │      - 生成批次号                                                      │
+  │      - 保存排程结果                                                    │
+  │      - 保存未排结果                                                    │
+  │      - 保存模具交替计划                                                │
+  │      - 保存排程日志                                                    │
+  └─────────────────────────────────────────────────────────────────────────┘
+      │
+      ▼
+  ┌─────────────────────┐
+  │  ScheduleResult     │
+  │  (结果封装)         │
+  └─────────────────────┘
+      │
+      ├─────────────────────────────────────────────────────────────────┐
+      │                                                                 │
+      ▼                                                                 ▼
+  ┌─────────────────────┐                               ┌─────────────────────┐
+  │  ScheduleSubject    │                               │  Mapper层 (持久化)  │
+  │  .notifyObservers() │                               │  - batchInsert()    │
+  │      │              │                               │  - insertOne()      │
+  │      ├── MesNotificationObserver (下发MES)           │                     │
+  │      └── ...其他观察者                               │                     │
+  └─────────────────────┘                               └─────────────────────┘
+      │
+      ▼
+  [HTTP响应: ScheduleResult]
+
+  ---
+  四、关键数据结构
+
+  ScheduleContext (排程上下文)
+
+  ├── scheduleDate                 // 排程日期
+  ├── factoryCode                  // 工厂代码
+  ├── monthPlanItems               // 月计划列表
+  ├── monthPlanSummary            // 月计划汇总
+  ├── skuCapacityMap              // SKU产能映射
+  ├── machineInfos                // 机台信息列表
+  ├── mouldInfos                  // 模具信息列表
+  ├── workCalendar                // 工作日历
+  ├── cleaningPlanList            // 清洗计划列表
+  ├── previousDayOnlineInfos      // 前日在机信息
+  ├── skuScheduleItems            // 排产SKU列表
+  ├── shiftMouldChangeCount       // 班次换模次数统计
+  └── shiftFirstCheckCount        // 班次首检次数统计
+
+  ScheduleResult (排程结果)
+
+  ├── success                     // 成功标志
+  ├── errorMessage               // 错误信息
+  ├── batchNo                    // 批次号
+  ├── scheduleResultItems        // 排程结果列表
+  ├── unscheduledItems           // 未排产列表
+  ├── mouldChangePlans           // 模具交替计划
+  ├── mouldChangeCount           // 换模次数统计
+  └── duration                   // 耗时
+
+  ---
+  五、总结
+
+  这个APS硫化排程系统采用了多种经典设计模式，实现了高内聚、低耦合的架构：
+
+  1. 模板方法模式：固化了排程的标准流程，保证算法骨架不变
+  2. 策略模式：灵活支持不同排产策略，易于扩展新算法
+  3. 责任链模式：解耦数据校验逻辑，易于增删校验规则
+  4. 观察者模式：实现松耦合的事件通知机制
+  5. 装饰器模式：为排程流程添加日志功能而不改变原有逻辑
+  6. 工厂模式：封装策略对象创建，降低耦合度
+
+  所有设计模式都针对具体的业务需求，使系统具有良好的可维护性和可扩展性。
+
+✻ Sautéed for 1m 47s

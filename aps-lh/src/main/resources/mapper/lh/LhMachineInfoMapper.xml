@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.LhMachineInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.LhMachineInfo">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="LH_MACHINE_CODE" property="lhMachineCode" />
+        <result column="LH_MACHINE_NAME" property="lhMachineName" />
+        <result column="MOULD_COUNT" property="mouldCount" />
+        <result column="STATUS" property="status" />
+        <result column="LINE_CODE" property="lineCode" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, LH_MACHINE_CODE, LH_MACHINE_NAME, MOULD_COUNT,
+        STATUS, LINE_CODE, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <!-- 查询可用硫化机台列表 -->
+    <select id="selectAvailableMachines" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MACHINE_INFO
+        WHERE FACTORY_CODE = #{factoryCode}
+        <if test="status != null">
+            AND STATUS = #{status}
+        </if>
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE
+    </select>
+
+    <!-- 根据机台编号查询硫化机台信息 -->
+    <select id="selectByMachineCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MACHINE_INFO
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND IS_DELETE = 0
+    </select>
+
+    <!-- 根据分厂查询所有硫化机台 -->
+    <select id="selectByFactoryCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_LH_MACHINE_INFO
+        WHERE FACTORY_CODE = #{factoryCode}
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE
+    </select>
+
+</mapper>

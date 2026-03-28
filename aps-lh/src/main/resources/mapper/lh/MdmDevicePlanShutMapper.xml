@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zlt.aps.lh.mapper.MdmDevicePlanShutMapper">
+
+    <resultMap id="BaseResultMap" type="com.zlt.aps.lh.entity.MdmDevicePlanShut">
+        <id column="ID" property="id" />
+        <result column="FACTORY_CODE" property="factoryCode" />
+        <result column="LH_MACHINE_CODE" property="lhMachineCode" />
+        <result column="PLAN_START_TIME" property="planStartTime" />
+        <result column="PLAN_END_TIME" property="planEndTime" />
+        <result column="SHUT_TYPE" property="shutType" />
+        <result column="SHUT_REASON" property="shutReason" />
+        <result column="DURATION" property="duration" />
+        <result column="CREATE_BY" property="createBy" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="UPDATE_BY" property="updateBy" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="IS_DELETE" property="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ID, FACTORY_CODE, LH_MACHINE_CODE, PLAN_START_TIME, PLAN_END_TIME, SHUT_TYPE,
+        SHUT_REASON, DURATION, CREATE_BY, CREATE_TIME, UPDATE_BY, UPDATE_TIME, IS_DELETE
+    </sql>
+
+    <select id="selectByMachineCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_DEVICE_PLAN_SHUT
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND PLAN_END_TIME >= #{startDate}
+        AND PLAN_START_TIME <= #{endDate}
+        AND IS_DELETE = 0
+        ORDER BY PLAN_START_TIME
+    </select>
+
+    <select id="selectByDateRange" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_DEVICE_PLAN_SHUT
+        WHERE FACTORY_CODE = #{factoryCode}
+        AND PLAN_END_TIME >= #{startDate}
+        AND PLAN_START_TIME <= #{endDate}
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE, PLAN_START_TIME
+    </select>
+
+    <select id="selectActiveShut" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_DEVICE_PLAN_SHUT
+        WHERE LH_MACHINE_CODE = #{machineCode}
+        AND PLAN_START_TIME <= #{checkTime}
+        AND PLAN_END_TIME >= #{checkTime}
+        AND IS_DELETE = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectByPlanDate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM T_MDM_DEVICE_PLAN_SHUT
+        WHERE FACTORY_CODE = #{factoryCode}
+        AND DATE(PLAN_START_TIME) <= #{planDate}
+        AND DATE(PLAN_END_TIME) >= #{planDate}
+        AND IS_DELETE = 0
+        ORDER BY LH_MACHINE_CODE
+    </select>
+
+</mapper>
